@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
+    <title>LAN Shelf</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/app.css">
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">跳到共享内容</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="刷新LAN Shelf">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <strong>LAN Shelf</strong>
+        </a>
+        <div class="connection" id="connection" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connectionText">正在连接</span>
+          <span class="client-count" id="clientCount"></span>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" class="shell">
+      <div class="workspace-heading">
+        <div><h1>共享工作台</h1></div>
+      </div>
+
+      <section class="workbench" aria-label="共享工作台">
+        <article class="note-panel message-panel">
+          <div class="panel-heading"><div><h2>分享文字</h2></div></div>
+          <textarea id="publicMessage" maxlength="500000" placeholder="写点什么，或粘贴链接…" aria-label="发布到共享区的文字"></textarea>
+          <div class="note-toolbar"><span id="messageStatus" role="status"></span><button class="button primary" id="publishMessage" type="button">发布文字 <span aria-hidden="true">↗</span></button></div>
+        </article>
+
+        <article class="upload-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>分享文件</h2>
+            </div>
+          </div>
+          <button class="dropzone" id="dropzone" type="button">
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+            </span>
+            <strong>选择文件</strong>
+            <span>拖拽文件或粘贴截图</span>
+          </button>
+          <input id="fileInput" type="file" multiple hidden>
+          <div class="upload-queue" id="uploadQueue" aria-live="polite"></div>
+          <p class="upload-limit" hidden></p>
+        </article>
+      </section>
+
+      <details class="legacy-note" hidden><summary>共享便签 <span>共同编辑</span></summary>
+        <article class="note-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>共享便签</h2>
+
+            </div>
+            <span class="save-state" id="saveState" role="status" aria-live="polite">等待同步</span>
+          </div>
+          <textarea id="sharedNote" maxlength="500000" spellcheck="true" placeholder="粘贴文字、网址、地址、代码或临时备忘……" aria-label="共享文字"></textarea>
+          <div class="note-toolbar">
+            <span id="noteMeta">0 个字符</span>
+            <div class="button-row">
+              <button class="button quiet" id="clearNote" type="button">清空文字</button>
+              <button class="button primary" id="copyNote" type="button">复制文字</button>
+            </div>
+          </div>
+          <div class="conflict" id="conflict" hidden>
+            <div>
+              <strong>另一台设备刚刚修改了文字</strong>
+              <p>本机草稿还在，请选择要保留的版本。</p>
+            </div>
+            <div class="button-row">
+              <button class="button quiet" id="useRemote" type="button">采用远端</button>
+              <button class="button primary" id="keepLocal" type="button">保留本机</button>
+            </div>
+          </div>
+        </article>
+      </details>
+
+      <section class="shared-items" aria-labelledby="itemsTitle">
+        <div class="section-heading">
+          <div>
+            <h2 id="itemsTitle">共享内容</h2>
+            <p id="itemsSummary" role="status">正在读取</p>
+          </div>
+          <button class="text-action" id="clearAll" type="button" hidden>清空历史文件</button>
+        </div>
+        <input id="sharedSearch" class="shared-search" type="search" maxlength="200" placeholder="搜索共享文字或文件名" aria-label="搜索共享内容">
+        <div class="items-list" id="itemsList" aria-live="polite" aria-busy="true"></div>
+        <button class="button quiet" id="loadSharedMore" type="button" hidden>加载更早内容</button>
+      </section>
+    </main>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <span aria-hidden="true">+</span>
+        <h3>共享架还是空的</h3>
+        <p>分享文字或文件后，会出现在这里。</p>
+      </div>
+    </template>
+
+    <template id="itemTemplate">
+      <article class="shared-item">
+        <a class="item-preview" target="_blank" rel="noopener">
+          <img alt="" loading="lazy">
+          <span class="file-glyph" aria-hidden="true">文</span>
+        </a>
+        <div class="item-details">
+          <a class="item-name" target="_blank" rel="noopener"></a>
+          <div class="item-meta"></div>
+        </div>
+        <div class="item-actions">
+          <a class="button quiet download-link">下载</a>
+          <button class="icon-button delete-item" type="button" aria-label="删除文件">删除</button>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>
